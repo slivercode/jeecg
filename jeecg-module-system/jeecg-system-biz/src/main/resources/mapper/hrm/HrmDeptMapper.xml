@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.hrm.dept.mapper.HrmDeptMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.hrm.dept.entity.HrmDept">
+        <id column="dept_id" property="deptId" />
+        <result column="parent_id" property="parentId" />
+        <result column="dept_name" property="deptName" />
+        <result column="org_id" property="orgId" />
+        <result column="post_is_manager" property="postIsManager" />
+        <result column="post_type" property="postType" />
+        <result column="post_name" property="postName" />
+        <result column="enabled" property="enabled" />
+        <result column="create_by" property="createBy" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_time" property="updateTime" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 查询部门树（根节点） -->
+    <select id="selectDeptTree" resultMap="BaseResultMap">
+        SELECT
+            dept_id, parent_id, dept_name, org_id,
+            post_is_manager, post_type, post_name, enabled,
+            create_by, create_time, update_by, update_time, del_flag
+        FROM hrm_dept
+        WHERE del_flag = 0
+        ORDER BY dept_id ASC
+    </select>
+
+    <!-- 根据父部门ID查询子部门 -->
+    <select id="selectByParentId" parameterType="String" resultMap="BaseResultMap">
+        SELECT
+            dept_id, parent_id, dept_name, org_id,
+            post_is_manager, post_type, post_name, enabled,
+            create_by, create_time, update_by, update_time, del_flag
+        FROM hrm_dept
+        WHERE del_flag = 0
+        <choose>
+            <when test="parentId != null and parentId != ''">
+                AND parent_id = #{parentId}
+            </when>
+            <otherwise>
+                AND (parent_id IS NULL OR parent_id = '')
+            </otherwise>
+        </choose>
+        ORDER BY dept_id ASC
+    </select>
+
+    <!-- 检查部门下是否有子部门 -->
+    <select id="countChildrenByDeptId" parameterType="String" resultType="int">
+        SELECT COUNT(*)
+        FROM hrm_dept
+        WHERE parent_id = #{deptId}
+        AND del_flag = 0
+    </select>
+
+</mapper>
+

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.hrm.dept.mapper.HrmDeptEmployeeMapper">
+
+    <!-- 基础结果映射 -->
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.hrm.dept.entity.HrmDeptEmployee">
+        <id column="id" property="id" />
+        <result column="dept_id" property="deptId" />
+        <result column="employee_id" property="employeeId" />
+        <result column="org_id" property="orgId" />
+        <result column="post_is_manager" property="postIsManager" />
+        <result column="post_type" property="postType" />
+        <result column="post_name" property="postName" />
+        <result column="enabled" property="enabled" />
+        <result column="emp_dept_id" property="empDeptId" />
+        <result column="create_user_id" property="createUserId" />
+        <result column="create_time" property="createTime" />
+        <result column="modify_user_id" property="modifyUserId" />
+        <result column="modify_time" property="modifyTime" />
+        <result column="employee_name" property="employeeName" />
+        <result column="dept_name" property="deptName" />
+    </resultMap>
+
+    <!-- 根据部门ID查询员工列表（关联员工信息） -->
+    <select id="selectByDeptIdWithEmployeeInfo" parameterType="String" resultMap="BaseResultMap">
+        SELECT
+            de.id, de.dept_id, de.employee_id, de.org_id,
+            de.post_is_manager, de.post_type, de.post_name, de.enabled,
+            de.emp_dept_id, de.create_user_id, de.create_time,
+            de.modify_user_id, de.modify_time,
+            e.staff_name as employee_name,
+            d.dept_name as dept_name
+        FROM hrm_dept_employee de
+        LEFT JOIN hrm_employee e ON de.employee_id = e.employee_id AND e.del_flag = 0
+        LEFT JOIN hrm_dept d ON de.dept_id = d.dept_id AND d.del_flag = 0
+        WHERE de.dept_id = #{deptId}
+        ORDER BY de.create_time DESC
+    </select>
+
+    <!-- 根据员工ID查询部门列表 -->
+    <select id="selectByEmployeeId" parameterType="String" resultMap="BaseResultMap">
+        SELECT
+            de.id, de.dept_id, de.employee_id, de.org_id,
+            de.post_is_manager, de.post_type, de.post_name, de.enabled,
+            de.emp_dept_id, de.create_user_id, de.create_time,
+            de.modify_user_id, de.modify_time,
+            d.dept_name as dept_name
+        FROM hrm_dept_employee de
+        LEFT JOIN hrm_dept d ON de.dept_id = d.dept_id AND d.del_flag = 0
+        WHERE de.employee_id = #{employeeId}
+        ORDER BY de.create_time DESC
+    </select>
+
+    <!-- 检查员工是否已在部门中 -->
+    <select id="checkEmployeeInDept" resultType="int">
+        SELECT COUNT(*)
+        FROM hrm_dept_employee
+        WHERE dept_id = #{deptId}
+        AND employee_id = #{employeeId}
+    </select>
+
+</mapper>
+

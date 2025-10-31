@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.hrm.salary.base.mapper.HrmSalaryBaseMapper">
+
+    <resultMap id="SalaryBaseVOMap" type="org.jeecg.modules.hrm.salary.base.vo.SalaryBaseVO">
+        <result column="employee_id" property="employeeId"/>
+        <result column="staff_name" property="staffName"/>
+        <result column="job_no" property="jobNo"/>
+        <result column="sex" property="sex"/>
+        <result column="mobile" property="mobile"/>
+        <result column="job_start_date" property="jobStartDate"/>
+        <result column="status_staff" property="statusStaff"/>
+        <result column="effective_date" property="effectiveDate"/>
+    </resultMap>
+
+    <select id="getEmployeeSalaryBaseList" resultMap="SalaryBaseVOMap">
+        SELECT DISTINCT
+            e.employee_id,
+            e.staff_name,
+            e.sex,
+            e.mobile,
+            ei.job_no,
+            ei.job_start_date,
+            ei.status_staff,
+            sb.effective_date,
+            e.create_time
+        FROM hrm_employee e
+        LEFT JOIN hrm_employed_info ei ON e.employee_id = ei.employee_id AND ei.del_flag = 0
+        LEFT JOIN hrm_salary_base sb ON e.employee_id = sb.employee_id AND sb.del_flag = 0
+        WHERE e.del_flag = 0
+        <if test="staffName != null and staffName != ''">
+            AND e.staff_name LIKE CONCAT('%', #{staffName}, '%')
+        </if>
+        <if test="jobNo != null and jobNo != ''">
+            AND ei.job_no LIKE CONCAT('%', #{jobNo}, '%')
+        </if>
+        <if test="statusStaff != null and statusStaff != ''">
+            AND ei.status_staff = #{statusStaff}
+        </if>
+        ORDER BY e.create_time DESC
+    </select>
+
+</mapper>
+

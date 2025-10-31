@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.hrm.salary.entry.mapper.HrmSalaryEntryMapper">
+
+    <resultMap id="SalaryEntryVOMap" type="org.jeecg.modules.hrm.salary.entry.vo.SalaryEntryVO">
+        <result column="employee_id" property="employeeId"/>
+        <result column="staff_name" property="staffName"/>
+        <result column="job_no" property="jobNo"/>
+        <result column="sex" property="sex"/>
+        <result column="mobile" property="mobile"/>
+        <result column="job_start_date" property="jobStartDate"/>
+        <result column="status_staff" property="statusStaff"/>
+        <result column="salary_month" property="salaryMonth"/>
+        <result column="entry_status" property="entryStatus"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <select id="getEmployeeSalaryEntryList" resultMap="SalaryEntryVOMap">
+        SELECT DISTINCT
+            e.employee_id,
+            e.staff_name,
+            e.sex,
+            e.mobile,
+            ei.job_no,
+            ei.job_start_date,
+            ei.status_staff,
+            se.salary_month,
+            COALESCE(se.entry_status, '0') as entry_status,
+            se.remark,
+            e.create_time
+        FROM hrm_employee e
+        LEFT JOIN hrm_employed_info ei ON e.employee_id = ei.employee_id AND ei.del_flag = 0
+        LEFT JOIN (
+            SELECT 
+                employee_id, 
+                salary_month,
+                MAX(entry_status) as entry_status,
+                MAX(remark) as remark
+            FROM hrm_salary_entry
+            WHERE del_flag = 0
+            <if test="salaryMonth != null and salaryMonth != ''">
+                AND salary_month = #{salaryMonth}
+            </if>
+            GROUP BY employee_id, salary_month
+        ) se ON e.employee_id = se.employee_id
+        WHERE e.del_flag = 0
+        AND ei.status_staff = '1'
+        <if test="staffName != null and staffName != ''">
+            AND e.staff_name LIKE CONCAT('%', #{staffName}, '%')
+        </if>
+        <if test="jobNo != null and jobNo != ''">
+            AND ei.job_no LIKE CONCAT('%', #{jobNo}, '%')
+        </if>
+        <if test="entryStatus != null and entryStatus != ''">
+            AND COALESCE(se.entry_status, '0') = #{entryStatus}
+        </if>
+        ORDER BY e.create_time DESC
+    </select>
+
+</mapper>
+
